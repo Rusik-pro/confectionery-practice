@@ -1,0 +1,362 @@
+<?xml version='1.0' encoding='utf-8'?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions" targetNamespace="urn:mirea:warehouse">
+  <b:message id="OrderRequest" name="Заявка на поставку" />
+  <b:process id="Order" isExecutable="false">
+    <b:laneSet id="Roles">
+      <b:lane id="Lane0" name="Менеджер">
+        <b:flowNodeRef>Request</b:flowNodeRef>
+        <b:flowNodeRef>Register</b:flowNodeRef>
+      </b:lane>
+      <b:lane id="Lane1" name="Кладовщик">
+        <b:flowNodeRef>Join</b:flowNodeRef>
+        <b:flowNodeRef>Action</b:flowNodeRef>
+        <b:flowNodeRef>Replenish</b:flowNodeRef>
+        <b:flowNodeRef>Open</b:flowNodeRef>
+        <b:flowNodeRef>Receive</b:flowNodeRef>
+      </b:lane>
+      <b:lane id="Lane2" name="Система">
+        <b:flowNodeRef>Status</b:flowNodeRef>
+        <b:flowNodeRef>Check</b:flowNodeRef>
+        <b:flowNodeRef>Fefo</b:flowNodeRef>
+        <b:flowNodeRef>Enough</b:flowNodeRef>
+        <b:flowNodeRef>Mode</b:flowNodeRef>
+        <b:flowNodeRef>Save</b:flowNodeRef>
+        <b:flowNodeRef>Stored</b:flowNodeRef>
+        <b:flowNodeRef>Viewed</b:flowNodeRef>
+        <b:flowNodeRef>Shipped</b:flowNodeRef>
+        <b:flowNodeRef>Short</b:flowNodeRef>
+        <b:flowNodeRef>Preview</b:flowNodeRef>
+        <b:flowNodeRef>AddLot</b:flowNodeRef>
+      </b:lane>
+    </b:laneSet>
+    <b:startEvent id="Request" name="Заявка получена">
+      <b:outgoing>F0</b:outgoing>
+      <b:messageEventDefinition id="StartMessage" messageRef="OrderRequest" />
+    </b:startEvent>
+    <b:userTask id="Register" name="Создать заказ: покупатель, товары и количество">
+      <b:incoming>F0</b:incoming>
+      <b:outgoing>F1</b:outgoing>
+    </b:userTask>
+    <b:exclusiveGateway id="Join" name="" gatewayDirection="Converging">
+      <b:incoming>F1</b:incoming>
+      <b:incoming>F15</b:incoming>
+      <b:incoming>F17</b:incoming>
+      <b:outgoing>F2</b:outgoing>
+    </b:exclusiveGateway>
+    <b:userTask id="Action" name="Выбрать заказ и действие: план, отгрузка или лист">
+      <b:incoming>F2</b:incoming>
+      <b:outgoing>F3</b:outgoing>
+    </b:userTask>
+    <b:exclusiveGateway id="Replenish" name="Пополнить склад?" gatewayDirection="Diverging">
+      <b:incoming>F11</b:incoming>
+      <b:outgoing>F12</b:outgoing>
+      <b:outgoing>F13</b:outgoing>
+    </b:exclusiveGateway>
+    <b:endEvent id="Open" name="Заказ остаётся открытым">
+      <b:incoming>F12</b:incoming>
+    </b:endEvent>
+    <b:userTask id="Receive" name="Ввести товар, количество и срок годности">
+      <b:incoming>F13</b:incoming>
+      <b:outgoing>F14</b:outgoing>
+    </b:userTask>
+    <b:exclusiveGateway id="Status" name="Заказ уже отгружен?" gatewayDirection="Diverging">
+      <b:incoming>F3</b:incoming>
+      <b:outgoing>F4</b:outgoing>
+      <b:outgoing>F5</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="Check" name="Прочитать позиции и остатки. Исключить просроченные и пустые партии">
+      <b:incoming>F4</b:incoming>
+      <b:outgoing>F7</b:outgoing>
+    </b:serviceTask>
+    <b:serviceTask id="Fefo" name="Подобрать партии по правилу FEFO">
+      <b:incoming>F7</b:incoming>
+      <b:outgoing>F8</b:outgoing>
+    </b:serviceTask>
+    <b:exclusiveGateway id="Enough" name="Товара хватает?" gatewayDirection="Diverging">
+      <b:incoming>F8</b:incoming>
+      <b:outgoing>F9</b:outgoing>
+      <b:outgoing>F10</b:outgoing>
+    </b:exclusiveGateway>
+    <b:exclusiveGateway id="Mode" name="Запрошена отгрузка?" gatewayDirection="Diverging">
+      <b:incoming>F9</b:incoming>
+      <b:outgoing>F16</b:outgoing>
+      <b:outgoing>F18</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="Save" name="Списать остатки, записать отбор и статус отгрузки в одной транзакции">
+      <b:incoming>F18</b:incoming>
+      <b:outgoing>F19</b:outgoing>
+    </b:serviceTask>
+    <b:serviceTask id="Stored" name="Показать сохранённый лист отгрузки">
+      <b:incoming>F5</b:incoming>
+      <b:outgoing>F6</b:outgoing>
+    </b:serviceTask>
+    <b:endEvent id="Viewed" name="Лист просмотрен">
+      <b:incoming>F6</b:incoming>
+    </b:endEvent>
+    <b:endEvent id="Shipped" name="Заказ отгружен">
+      <b:incoming>F19</b:incoming>
+    </b:endEvent>
+    <b:serviceTask id="Short" name="Сообщить о дефиците">
+      <b:incoming>F10</b:incoming>
+      <b:outgoing>F11</b:outgoing>
+    </b:serviceTask>
+    <b:serviceTask id="Preview" name="Показать план без списания">
+      <b:incoming>F16</b:incoming>
+      <b:outgoing>F17</b:outgoing>
+    </b:serviceTask>
+    <b:serviceTask id="AddLot" name="Проверить данные и сохранить новую партию">
+      <b:incoming>F14</b:incoming>
+      <b:outgoing>F15</b:outgoing>
+    </b:serviceTask>
+    <b:sequenceFlow id="F0" sourceRef="Request" targetRef="Register" />
+    <b:sequenceFlow id="F1" sourceRef="Register" targetRef="Join" />
+    <b:sequenceFlow id="F2" sourceRef="Join" targetRef="Action" />
+    <b:sequenceFlow id="F3" sourceRef="Action" targetRef="Status" />
+    <b:sequenceFlow id="F4" sourceRef="Status" targetRef="Check" name="Нет" />
+    <b:sequenceFlow id="F5" sourceRef="Status" targetRef="Stored" name="Да" />
+    <b:sequenceFlow id="F6" sourceRef="Stored" targetRef="Viewed" />
+    <b:sequenceFlow id="F7" sourceRef="Check" targetRef="Fefo" />
+    <b:sequenceFlow id="F8" sourceRef="Fefo" targetRef="Enough" />
+    <b:sequenceFlow id="F9" sourceRef="Enough" targetRef="Mode" name="Да" />
+    <b:sequenceFlow id="F10" sourceRef="Enough" targetRef="Short" name="Нет" />
+    <b:sequenceFlow id="F11" sourceRef="Short" targetRef="Replenish" />
+    <b:sequenceFlow id="F12" sourceRef="Replenish" targetRef="Open" name="Нет" />
+    <b:sequenceFlow id="F13" sourceRef="Replenish" targetRef="Receive" name="Да" />
+    <b:sequenceFlow id="F14" sourceRef="Receive" targetRef="AddLot" />
+    <b:sequenceFlow id="F15" sourceRef="AddLot" targetRef="Join" />
+    <b:sequenceFlow id="F16" sourceRef="Mode" targetRef="Preview" name="Нет" />
+    <b:sequenceFlow id="F17" sourceRef="Preview" targetRef="Join" />
+    <b:sequenceFlow id="F18" sourceRef="Mode" targetRef="Save" name="Да" />
+    <b:sequenceFlow id="F19" sourceRef="Save" targetRef="Shipped" />
+  </b:process>
+  <b:collaboration id="Collaboration">
+    <b:participant id="Company" name="Оптовая компания" processRef="Order" />
+    <b:participant id="Buyer" name="Оптовый покупатель" />
+    <b:messageFlow id="Submission" name="Заявка на поставку" sourceRef="Buyer" targetRef="Request" messageRef="OrderRequest" />
+  </b:collaboration>
+  <bpmndi:BPMNDiagram id="OrderDiagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Buyer_di" bpmnElement="Buyer" isHorizontal="true" bioc:stroke="#aab4c4" bioc:fill="#ffffff">
+        <dc:Bounds x="122" y="8" width="392" height="110" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_di" bpmnElement="Company" isHorizontal="true" bioc:stroke="#aab4c4" bioc:fill="#ffffff">
+        <dc:Bounds x="20" y="170" width="1610" height="840" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane0_di" bpmnElement="Lane0" isHorizontal="true" bioc:stroke="#aab4c4" bioc:fill="#ffffff">
+        <dc:Bounds x="52" y="170" width="1578" height="142" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane1_di" bpmnElement="Lane1" isHorizontal="true" bioc:stroke="#aab4c4" bioc:fill="#ffffff">
+        <dc:Bounds x="52" y="312" width="1578" height="268" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane2_di" bpmnElement="Lane2" isHorizontal="true" bioc:stroke="#aab4c4" bioc:fill="#ffffff">
+        <dc:Bounds x="52" y="580" width="1578" height="430" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Request_di" bpmnElement="Request" bioc:stroke="#629e7b" bioc:fill="#e5f4e9">
+        <dc:Bounds x="161.0" y="216.0" width="42" height="42" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="52" y="266.0" width="260" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Register_di" bpmnElement="Register" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="292.5" y="200.0" width="255" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join" bioc:stroke="#ac8235" bioc:fill="#fff6dd">
+        <dc:Bounds x="203.0" y="374.0" width="42" height="42" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="79" y="338" width="290" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Action_di" bpmnElement="Action" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="273.0" y="356.0" width="294" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Replenish_di" bpmnElement="Replenish" bioc:stroke="#ac8235" bioc:fill="#fff6dd">
+        <dc:Bounds x="823.0" y="498.0" width="44" height="44" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="585" y="463" width="290" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Open_di" bpmnElement="Open" bioc:stroke="#bd656a" bioc:fill="#faeaed">
+        <dc:Bounds x="824.0" y="350.0" width="42" height="42" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="881" y="357" width="235" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Receive_di" bpmnElement="Receive" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="1036.0" y="483.0" width="248" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Status_di" bpmnElement="Status" bioc:stroke="#ac8235" bioc:fill="#fff6dd">
+        <dc:Bounds x="399.0" y="599.0" width="42" height="42" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="153" y="606" width="290" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="285.0" y="679.0" width="270" height="92" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fefo_di" bpmnElement="Fefo" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="573.0" y="688.0" width="224" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Enough_di" bpmnElement="Enough" bioc:stroke="#ac8235" bioc:fill="#fff6dd">
+        <dc:Bounds x="905.0" y="700.0" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="785" y="668" width="290" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Mode_di" bpmnElement="Mode" bioc:stroke="#ac8235" bioc:fill="#fff6dd">
+        <dc:Bounds x="1135.0" y="700.0" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1015" y="668" width="290" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Save_di" bpmnElement="Save" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="1318.0" y="684.0" width="284" height="82" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stored_di" bpmnElement="Stored" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="1190.0" y="583.0" width="240" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Viewed_di" bpmnElement="Viewed" bioc:stroke="#ad853b" bioc:fill="#fff3d7">
+        <dc:Bounds x="1524.0" y="599.0" width="42" height="42" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1415" y="649.0" width="260" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shipped_di" bpmnElement="Shipped" bioc:stroke="#ad853b" bioc:fill="#fff3d7">
+        <dc:Bounds x="1439.0" y="845.0" width="42" height="42" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1330" y="895.0" width="260" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Short_di" bpmnElement="Short" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="820.0" y="829.0" width="220" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Preview_di" bpmnElement="Preview" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="1030.0" y="901.0" width="260" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AddLot_di" bpmnElement="AddLot" bioc:stroke="#7991ba" bioc:fill="#edf2fc">
+        <dc:Bounds x="300.0" y="829.0" width="240" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F0_di" bpmnElement="F0">
+        <di:waypoint x="203" y="237" />
+        <di:waypoint x="292.5" y="237" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1">
+        <di:waypoint x="420" y="274" />
+        <di:waypoint x="420" y="338" />
+        <di:waypoint x="224" y="338" />
+        <di:waypoint x="224" y="374" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2">
+        <di:waypoint x="245" y="395" />
+        <di:waypoint x="273" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3">
+        <di:waypoint x="420" y="434" />
+        <di:waypoint x="420" y="599" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4">
+        <di:waypoint x="420" y="641" />
+        <di:waypoint x="420" y="679" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="425" y="639" width="44" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5">
+        <di:waypoint x="441" y="620" />
+        <di:waypoint x="1190" y="620" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="464" y="590" width="44" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_di" bpmnElement="F6">
+        <di:waypoint x="1430" y="620" />
+        <di:waypoint x="1524" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7">
+        <di:waypoint x="555" y="725" />
+        <di:waypoint x="573" y="725" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8">
+        <di:waypoint x="797" y="725" />
+        <di:waypoint x="905" y="725" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_di" bpmnElement="F9">
+        <di:waypoint x="955" y="725" />
+        <di:waypoint x="1135" y="725" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1017" y="694" width="44" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <di:waypoint x="930" y="750" />
+        <di:waypoint x="930" y="829" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="932" y="771" width="44" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <di:waypoint x="820" y="866" />
+        <di:waypoint x="809" y="866" />
+        <di:waypoint x="809" y="520" />
+        <di:waypoint x="823" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <di:waypoint x="845" y="498" />
+        <di:waypoint x="845" y="392" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="848" y="445" width="44" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <di:waypoint x="867" y="520" />
+        <di:waypoint x="1036" y="520" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="918" y="488" width="44" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <di:waypoint x="1036" y="544" />
+        <di:waypoint x="562" y="544" />
+        <di:waypoint x="562" y="866" />
+        <di:waypoint x="540" y="866" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <di:waypoint x="300" y="866" />
+        <di:waypoint x="147" y="866" />
+        <di:waypoint x="147" y="455" />
+        <di:waypoint x="224" y="455" />
+        <di:waypoint x="224" y="416" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16">
+        <di:waypoint x="1160" y="750" />
+        <di:waypoint x="1160" y="901" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1163" y="791" width="44" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17">
+        <di:waypoint x="1030" y="938" />
+        <di:waypoint x="105" y="938" />
+        <di:waypoint x="105" y="395" />
+        <di:waypoint x="203" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18">
+        <di:waypoint x="1185" y="725" />
+        <di:waypoint x="1318" y="725" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1233" y="694" width="44" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19">
+        <di:waypoint x="1460" y="766" />
+        <di:waypoint x="1460" y="845" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Submission_di" bpmnElement="Submission">
+        <di:waypoint x="182" y="118" />
+        <di:waypoint x="182" y="216" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="195" y="131" width="170" height="24" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</b:definitions>

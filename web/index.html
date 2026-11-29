@@ -1,0 +1,8 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Какао · Оптовый склад</title><link rel="stylesheet" href="/style.css"><body>
+<header><strong><i>К</i> Какао</strong><span>Кондитерский склад</span><small>Учебная дата · 27 ноября 2026</small></header>
+<main><section class="hero"><div><div class="eyebrow">ОПТОВЫЕ ПОСТАВКИ</div><h1>Диспетчерская склада</h1><p id="overview"></p></div><div class="motif" aria-hidden="true"><b></b><b></b><b></b></div></section>
+<section class="metrics" aria-label="Состояние склада" id="metrics"></section>
+<nav><button id="ordersTab" class="tab active">Заказы</button><button id="stockTab" class="tab">Складские партии</button><button id="add" class="primary"></button></nav>
+<section id="ordersView" class="workspace"><article><h2>Журнал заказов</h2><div id="orders"></div></article><article class="detail"><div id="detail"></div><div id="controls"><div class="actions"><button id="plan">Показать план</button><button id="ship" class="primary">Отгрузить</button></div></div><div id="result" role="status"></div></article></section>
+<article id="stockView" hidden><h2>Остатки по партиям</h2><div class="scroll"><table><thead><tr><th>Партия</th><th>Товар</th><th>Годна до</th><th>Коробок</th><th>Состояние</th></tr></thead><tbody id="lots"></tbody></table></div></article>
+</main><dialog id="modal"><form id="form"><h2 id="title"></h2><div id="fields"></div><p id="error" role="alert"></p><div class="actions"><button type="button" id="cancel">Отмена</button><button class="primary" id="submit">Сохранить</button></div></form></dialog><script src="/app.js"></script></body></html>

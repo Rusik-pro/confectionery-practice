@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+build/
+local/
+*.db-journal
+*.db-wal
+*.db-shm
+~$*
+.idea/
+*.iml
+out/
+*.docx

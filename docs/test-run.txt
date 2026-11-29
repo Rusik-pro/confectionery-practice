@@ -1,0 +1,18 @@
+python PASS preview | 101:20 102:10 | unchanged
+python PASS shortage | order 2 | missing 1 5 | unchanged
+python PASS shortage | order 3 | missing 2 1 | unchanged
+python PASS failure during second pick | entire shipment rolled back
+python PASS shipment + retry | balances 0 15 12 8
+python PASS exact stock + equal expiry + last day + multiple lines | 102:15 104:2 201:8
+python PASS invalid quantity, foreign key and missing order | unchanged
+java PASS preview | 101:20 102:10 | unchanged
+java PASS shortage | order 2 | missing 1 5 | unchanged
+java PASS shortage | order 3 | missing 2 1 | unchanged
+java PASS failure during second pick | entire shipment rolled back
+java PASS shipment + retry | balances 0 15 12 8
+java PASS exact stock + equal expiry + last day + multiple lines | 102:15 104:2 201:8
+java PASS invalid quantity, foreign key and missing order | unchanged
+PASS Python/Java final database equality
+PASS concurrent orders | exactly one ships, other lacks 15
+ALL CHECKS PASSED
+PASS: HTTP UI, Java/Python parity, shortage, rollback, concurrent retry, receipt, order, shipment

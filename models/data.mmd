@@ -1,0 +1,38 @@
+erDiagram
+    customer {
+        INTEGER id PK
+        TEXT name UK
+    }
+    sale {
+        INTEGER id PK
+        INTEGER customer_id FK
+        TEXT state
+        TEXT shipped_on
+    }
+    item {
+        INTEGER sale_id PK, FK
+        INTEGER product_id PK, FK
+        INTEGER boxes
+    }
+    product {
+        INTEGER id PK
+        TEXT name UK
+    }
+    lot {
+        INTEGER id PK
+        INTEGER product_id FK
+        TEXT expiry
+        INTEGER boxes
+    }
+    pick {
+        INTEGER sale_id PK, FK
+        INTEGER product_id FK
+        INTEGER lot_id PK, FK
+        INTEGER boxes
+    }
+    customer ||--o{ sale : "размещает"
+    sale ||--o{ item : "содержит"
+    product ||--o{ lot : "учитывается в"
+    lot ||--o{ pick : "расходуется в"
+    item ||--o{ pick : "исполняется через"
+    product ||--o{ item : "заказывается в"
